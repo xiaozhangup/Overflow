@@ -252,6 +252,7 @@ internal class GroupWrapper(
     @JvmBlockingBridge
     override suspend fun setMsgReaction(messageId: Int, icon: String, enable: Boolean) {
         when (bot.appName.lowercase()) {
+            "rosmontis" -> bot.impl.extSetMsgEmojiLike(messageId, icon, enable)
             "llonebot", "napcat.onebot" -> {
                 if (enable) bot.impl.extSetMsgEmojiLike(messageId, icon)
             }

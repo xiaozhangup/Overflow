@@ -16,6 +16,7 @@ import net.mamoe.mirai.message.data.MessageChain
 import net.mamoe.mirai.message.data.buildMessageChain
 import top.mrxiaom.overflow.event.MemberEssenceNoticeEvent
 import top.mrxiaom.overflow.event.MessageReactionEvent
+import top.mrxiaom.overflow.event.MessageReactionSnapshotEvent
 import top.mrxiaom.overflow.internal.Overflow
 import top.mrxiaom.overflow.internal.contact.BotWrapper
 import top.mrxiaom.overflow.internal.contact.GroupWrapper
@@ -428,6 +429,14 @@ internal fun addGroupListeners() {
         onNameChange(bot, e.groupId, e.name, operatorId)
     }
     listen<GroupMsgEmojiLikeNotice> { e ->
+        // Rosmontis reports totals and the original sender, not the reacting member.
+        if (bot.appName.equals("rosmontis", ignoreCase = true) && e.isAdd == null) {
+            if (checkId(e.groupId, "%onebot 返回了异常的数值 group_id=%value")) return@listen
+            bot.eventDispatcher.broadcastAsync(MessageReactionSnapshotEvent(
+                bot, bot.group(e.groupId), e.messageId, e.likes.associate { it.emojiId to it.count }
+            ))
+            return@listen
+        }
         if (checkId(e.groupId, "%onebot 返回了异常的数值 group_id=%value")
             || checkId(e.userId, "%onebot 返回了异常的数值 user_id=%value")) return@listen
         // 消息表情回应通知（LLOnebot, NapCat）

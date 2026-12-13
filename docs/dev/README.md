@@ -133,13 +133,15 @@ val video = OverflowAPI.get().videoFromFile("https://xxxxx")
 
 # 群聊表情回应
 
-本功能目前支持 LLOnebot、NapCat、AstralGocq 和 Lagrange，需要 `Group` 和 `MessageSource`，用法如下：
+本功能目前支持 LLOnebot、NapCat、Rosmontis、AstralGocq 和 Lagrange，需要 `Group` 和 `MessageSource`，用法如下：
 ```kotlin
 val icon = "127874" // 表情ID
 val msgId = source.ids[0]
 group.asRemoteGroup.setMsgReaction(msgId, icon, true)
 ```
 > 注: LLOnebot 和 NapCat 无法设置 `enable=false`
+
+Rosmontis 支持用 `enable=false` 取消回应。它在 `group_msg_emoji_like` 中提供表情计数，缺少 `is_add` 时，Overflow 会发送 `MessageReactionSnapshotEvent`。订阅该事件后，用 `counts[icon]` 读取对应表情的总数。快照不提供操作人，也不保证最后一个回应取消后会收到空快照。
 
 关于表情ID，你可以通过[官方Bot文档](https://bot.q.qq.com/wiki/develop/api-v2/openapi/emoji/model.html#EmojiType)找到，你也可以从桌面版 QQNT 的数据文件夹中找到，以 Windows 为例，表情数据文件在这里。
 ```

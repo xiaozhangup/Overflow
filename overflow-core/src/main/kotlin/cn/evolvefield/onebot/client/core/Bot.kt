@@ -1775,13 +1775,24 @@ internal class Bot(
         messageId: Int,
         emojiId: String,
         context: Context = {},
+    ): ActionRaw = extSetMsgEmojiLike(messageId, emojiId, true, context)
+
+    suspend fun extSetMsgEmojiLike(
+        messageId: Int,
+        emojiId: String,
+        enable: Boolean,
+        context: Context = {},
     ): ActionRaw {
         val action = context.build(ActionPathEnum.EXT_SET_MSG_EMOJI_LIKE)
         val params = JsonObject().apply {
             when (appName.lowercase()) {
+                "rosmontis" -> {
+                    addProperty("message_id", messageId)
+                    addProperty("set", enable)
+                }
                 "napcat.onebot" -> addProperty("message_id", messageId)
                 "llonebot" -> addProperty("message_id", messageId.toString())
-                else -> throw IllegalStateException("这个接口只能在 NapCat 或 LLOnebot 执行")
+                else -> throw IllegalStateException("这个接口只能在 NapCat、LLOnebot 或 Rosmontis 执行")
             }
             addProperty("emoji_id", emojiId)
         }
